@@ -46,6 +46,19 @@ class DeliveryCarrier(models.Model):
             'warning_message': False,
         }
 
+    def percentage_min_send_shipping(self, pickings):
+        """Chiamato da stock_delivery alla validazione del picking: nessuna
+        etichetta/tracking, il prezzo è quello calcolato sull'ordine di vendita."""
+        res = []
+        for picking in pickings:
+            price = 0.0
+            if picking.sale_id:
+                rate = picking.carrier_id.percentage_min_rate_shipment(picking.sale_id)
+                if rate['success']:
+                    price = rate['price']
+            res.append({'exact_price': price, 'tracking_number': False})
+        return res
+
     @api.onchange('delivery_type')
     def _onchange_delivery_type_percentage_min(self):
         if self.delivery_type == 'percentage_min':
